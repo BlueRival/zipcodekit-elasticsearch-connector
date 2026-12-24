@@ -1,28 +1,74 @@
 {
   "name": "@zipcodekit/elasticsearch",
-  "description": "Elasticsearch connector for Zipcode Kit. Coming soon.",
+  "description": "Loads US ZIP codes with their points, states, counties and boundaries into Elasticsearch. A connector for zipcodekit.",
   "author": "Anthony Hildoer <anthony@bluerival.com>",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueRival/zipcodekit-elasticsearch-connector.git"
   },
-  "homepage": "https://github.com/BlueRival/zipcodekit-elasticsearch-connector#readme",
+  "homepage": "https://bluerival.com/oss/zipcodekit/elasticsearch",
   "bugs": {
     "url": "https://github.com/BlueRival/zipcodekit-elasticsearch-connector/issues"
+  },
+  "scripts": {
+    "build": "node bin/build.mts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "npm run build && oxlint && node lint/suppressions.mts",
+    "typecheck": "tsc -p tsconfig.json",
+    "typecheck:package": "npm run build && tsc -p test/consumer/tsconfig.json",
+    "test-watch": "vitest",
+    "test": "vitest run --coverage",
+    "test:real": "rm -rf .real zipcodekit-elasticsearch-*.tgz && npm pack --silent && sh test/real/install-package.sh zipcodekit-elasticsearch-*.tgz && node .real/run.mjs",
+    "metrics": "npm test && npm pack --dry-run --json > coverage/pack.json && (oxlint -f json > coverage/lint.json || true) && (npm audit --json > coverage/audit.json || true) && node .github/scripts/metrics.mts write",
+    "prepack": "npm run build",
+    "prepare": "husky"
   },
   "keywords": [
     "zipcodekit",
     "zip code",
     "postal code",
+    "zcta",
+    "census",
     "elasticsearch"
   ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
+    "dist",
     "LICENSE",
     "README.md"
   ],
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "engines": {
+    "node": ">=26"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@elastic/elasticsearch": "9.6.1",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "zipcodekit": "0.1.x"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "fast-check": "5.0.1",
+    "husky": "9.1.7",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
 }
