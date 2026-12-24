@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.3 - 2026-12-24
+
+- Internal: the documents say who may approve a pull request, and that nobody bypasses a test.
+
 ## 0.1.2 - 2026-12-24
 
 - Internal: the code owner is the `maintainers` team.
