@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.2 - 2026-12-24
+
+- Internal: the code owner is the `maintainers` team.
+
 ## 0.1.1 - 2026-12-24
 
 - Internal: property tests load made-up records and compare what comes back.
