@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.1 - 2026-12-24
+
+- Internal: property tests load made-up records and compare what comes back.
+
 ## 0.1.0 - 2026-12-24
 
 - Added: `npx zipcodekit load --to elasticsearch` loads US ZIP codes, with their points, states, counties and boundaries, into Elasticsearch.
