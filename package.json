@@ -1,0 +1,28 @@
+{
+  "name": "@zipcodekit/elasticsearch",
+  "description": "Elasticsearch connector for Zipcode Kit. Coming soon.",
+  "author": "Anthony Hildoer <anthony@bluerival.com>",
+  "version": "0.0.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlueRival/zipcodekit-elasticsearch-connector.git"
+  },
+  "homepage": "https://github.com/BlueRival/zipcodekit-elasticsearch-connector#readme",
+  "bugs": {
+    "url": "https://github.com/BlueRival/zipcodekit-elasticsearch-connector/issues"
+  },
+  "keywords": [
+    "zipcodekit",
+    "zip code",
+    "postal code",
+    "elasticsearch"
+  ],
+  "files": [
+    "LICENSE",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}
