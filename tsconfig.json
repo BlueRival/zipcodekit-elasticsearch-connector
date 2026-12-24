@@ -1,0 +1,40 @@
+{
+  // Checks the types of the library and of its tests. Writes no files: tsconfig.build.json does.
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "es2025",
+    "lib": ["es2025"],
+    "module": "nodenext",
+    "types": ["node", "vitest/globals"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "isolatedModules": true,
+    // Imports name the .ts file, so Node.js runs the source as it is. The build writes .js.
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "forceConsistentCasingInFileNames": true,
+    "verbatimModuleSyntax": false,
+    "skipLibCheck": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.mts",
+    "test/**/*.ts",
+    "test/lint/**/*.mts",
+    "test/release/**/*.mts",
+    ".github/scripts/**/*.mts",
+    "lint/**/*.mts",
+    "bin/**/*.mts",
+    "vitest.config.mts"
+  ]
+}

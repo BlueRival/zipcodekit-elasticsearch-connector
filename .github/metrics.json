@@ -1,0 +1,42 @@
+{
+  "coverage": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 100,
+    "statements": 100
+  },
+  "tests": 0,
+  "testSeconds": 1.1,
+  "lintWarnings": 0,
+  "vulnerabilities": 0,
+  "size": {
+    "bytes": 1,
+    "ceiling": 9991056,
+    "comparables": [
+      {
+        "name": "zipcodes",
+        "version": "8.0.0",
+        "bytes": 5282198,
+        "why": "Looks up US ZIP codes, with helpers for distance and radius."
+      },
+      {
+        "name": "us-zips",
+        "version": "2022.9.1",
+        "bytes": 5995260,
+        "why": "Holds US ZIP codes with their coordinates."
+      },
+      {
+        "name": "zipcodes-us",
+        "version": "1.2.0",
+        "bytes": 29643693,
+        "why": "Looks up US ZIP codes with their state, county and coordinates, in TypeScript."
+      },
+      {
+        "name": "zipcodes-perogi",
+        "version": "1.4.201908",
+        "bytes": 9990431,
+        "why": "Looks up US ZIP codes in a table inside the package."
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  // Checks the types of the built package as a user of it sees them: the files here load
+  // @zipcodekit/elasticsearch by its name. Needs `npm run build` first.
+  "extends": "../../tsconfig.json",
+  "include": ["./*.mts"]
+}

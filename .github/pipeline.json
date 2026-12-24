@@ -1,0 +1,46 @@
+{
+  "version": "package.json",
+  "setup": "npm ci --ignore-scripts",
+  "check": [
+    "npm run format:check",
+    "npm run lint",
+    "npm run typecheck",
+    "npm run typecheck:package"
+  ],
+  "test": {
+    "run": "npm test",
+    "on": [
+      {
+        "node": "26",
+        "run": "npm test && npm pack --dry-run --json > coverage/pack.json && node .github/scripts/metrics.mts check"
+      },
+      {
+        "node": "26.0.0"
+      }
+    ]
+  },
+  "coverage": "coverage/lcov.info",
+  "build": {
+    "run": "npm pack",
+    "files": "zipcodekit-elasticsearch-*.tgz"
+  },
+  "real": [
+    {
+      "name": "Real run",
+      "run": "sh test/real/install-package.sh zipcodekit-elasticsearch-*.tgz && node .real/run.mjs",
+      "on": [
+        {
+          "node": "26.0.0"
+        },
+        {
+          "node": "26"
+        }
+      ]
+    }
+  ],
+  "publish": ["npm", "github-release"],
+  "codeql": ["javascript-typescript"],
+  "outside": ["socket"],
+  "testTimeMinutes": 6,
+  "releaseTimeMinutes": 6
+}
