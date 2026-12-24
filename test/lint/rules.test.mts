@@ -1,8 +1,9 @@
 // The lint rules of our own, each run on small pieces of code by the rule tester of the
 // linter.
 
+import { readFileSync } from 'node:fs';
 import { RuleTester } from 'oxlint/plugins-dev';
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import plugin from '../../lint/rules.mts';
 
 // The rule tester takes a function that returns nothing; the one of vitest returns a suite.
@@ -203,4 +204,18 @@ tester.run('cognitive-complexity', rules['cognitive-complexity'], {
       errors: [{ message: tooComplex(15) }],
     },
   ],
+});
+
+describe('the rules of our own', () => {
+  it('are all switched on in the settings of the linter', () => {
+    const settings = readFileSync(
+      new URL('../../.oxlintrc.json', import.meta.url),
+      'utf8',
+    );
+    const used = settings.matchAll(
+      /"zipcodekit\/(?<name>[a-z-]+)": \[?"error"/gu,
+    );
+    const names = new Set([...used].map(({ groups }) => groups?.['name']));
+    expect(names).toEqual(new Set(Object.keys(rules)));
+  });
 });

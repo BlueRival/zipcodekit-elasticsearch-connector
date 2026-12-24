@@ -1,8 +1,9 @@
 // The search for comments that switch a lint rule or the type check off, run on small
 // pieces of text.
 
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { suppressionLines } from '../../lint/suppressions.mts';
+import { codeFiles, suppressionLines } from '../../lint/suppressions.mts';
 
 // Each such comment is written in two parts here, so that this file has none itself.
 const linter = (name: string, rest: string): string => `${name}-${rest}`;
@@ -45,5 +46,22 @@ describe('suppressionLines', () => {
     '// prettier-ignore',
   ])('reports no line of %j', text => {
     expect(suppressionLines(text)).toEqual([]);
+  });
+});
+
+describe('codeFiles', () => {
+  it('finds the code of the package, its tests and its checks, and nothing installed or built', () => {
+    const files = codeFiles(fileURLToPath(new URL('../..', import.meta.url)));
+    expect(files).toEqual(
+      expect.arrayContaining([
+        '.github/scripts/metrics.mts',
+        'lint/suppressions.mts',
+        'src/index.ts',
+        'test/lint/suppressions.test.mts',
+      ]),
+    );
+    expect(
+      files.filter(file => /node_modules|dist|\.real/u.test(file)),
+    ).toEqual([]);
   });
 });

@@ -3,8 +3,7 @@
 // comments, so this reads the text of each file. `npm run lint` runs it after the linter.
 // test/lint/suppressions.test.mts runs the search on small pieces of text.
 
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +15,10 @@ const FOUND =
   'This line switches a lint rule or the type check off. Remove it and fix the code it hides.';
 
 // The files the linter and the type check read.
-const CODE_FILES = ['*.js', '*.cjs', '*.mjs', '*.ts', '*.cts', '*.mts'];
+const CODE_FILES = '**/*.{js,cjs,mjs,ts,cts,mts}';
+
+// Folders of files that nobody here wrote: installed, built or measured.
+const NOT_OURS = ['node_modules', 'dist', 'coverage', '.real', '.git'];
 
 /**
  * The numbers of the lines of a text that switch a lint rule or the type check off. The
@@ -28,24 +30,13 @@ export function suppressionLines(text: string): readonly number[] {
     .flatMap((line, index) => (SUPPRESSION.test(line) ? [index + 1] : []));
 }
 
-// The code files of the repository: those git has, and new ones that git does not ignore.
-// git still lists a file that was deleted and not yet staged, so those are left out.
-function codeFiles(root: string): readonly string[] {
-  const listed = execFileSync(
-    'git',
-    [
-      'ls-files',
-      '--cached',
-      '--others',
-      '--exclude-standard',
-      '-z',
-      '--',
-    ].concat(CODE_FILES),
-    { cwd: root, encoding: 'utf8' },
-  );
-  return listed
-    .split('\0')
-    .filter(file => file !== '' && existsSync(join(root, file)));
+/** The code files under a folder, in the order of their names. */
+export function codeFiles(root: string): readonly string[] {
+  // `**` leaves out folders whose names start with a dot, so .github is named.
+  return globSync([CODE_FILES, `.github/${CODE_FILES}`], {
+    cwd: root,
+    exclude: NOT_OURS,
+  }).toSorted((one, other) => one.localeCompare(other));
 }
 
 // Prints each line that was found. Returns the exit code: 0 when there is none.
