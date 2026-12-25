@@ -53,10 +53,6 @@ To see what Zipcode Kit would run to make or update the indexes, set `ZIPCODEKIT
 
 Your app searches each index by its alias. The table below shows the default aliases.
 
-Each time you update the data, Zipcode Kit writes new indexes. Your app keeps reading the old ones until the
-new ones are complete. Then Zipcode Kit switches the aliases for the parts you loaded in one step.
-It removes the indexes those aliases used to point to.
-
 The `landM2` and `waterM2` fields give the land and water areas in square meters.
 
 | Alias                   | One document for                 | Fields                                                                 |
@@ -66,7 +62,17 @@ The `landM2` and `waterM2` fields give the land and water areas in square meters
 | `zipcodekit-counties`   | each ZIP in each of its counties | `zip`, `county` (`08059`), `name`, `state` (`CO`), `landM2`, `waterM2` |
 | `zipcodekit-boundaries` | each ZIP                         | `zip`, `boundary` (`geo_shape`)                                        |
 
-Zipcode Kit uses the `zipcodekit-lock` index to refuse a second load while one is running.
+Running the same `load` command again never creates duplicates. Zipcode Kit uses the `zipcodekit-lock`
+index to refuse a second load while one is running.
+
+Zipcode Kit builds new indexes while your app searches the old ones. Once the new indexes are complete,
+Zipcode Kit switches all the aliases for the parts you loaded in one step. Then it removes the old indexes.
+
+A query returns either the old data or the new data, never a mix. If a scroll or a point in time is
+still open when the aliases switch, the search ends with an error. Run the search again from the start
+to get the new data.
+
+**The next load removes any fields or indexes you added to the parts you reload.**
 
 ## Choose where the data goes
 
