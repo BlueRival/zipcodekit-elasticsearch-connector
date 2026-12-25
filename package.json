@@ -58,7 +58,7 @@
     "zod": "4.6.7"
   },
   "peerDependencies": {
-    "zipcodekit": "0.1.x"
+    "zipcodekit": "0.2.x"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
