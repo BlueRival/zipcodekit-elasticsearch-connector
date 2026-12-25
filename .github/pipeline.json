@@ -15,7 +15,10 @@
         "run": "npm test && npm pack --dry-run --json > coverage/pack.json && node .github/scripts/metrics.mts check"
       },
       {
-        "node": "26.0.0"
+        "node": "24"
+      },
+      {
+        "node": "22.14.0"
       }
     ]
   },
@@ -30,7 +33,10 @@
       "run": "sh test/real/install-package.sh zipcodekit-elasticsearch-*.tgz && node .real/run.mjs",
       "on": [
         {
-          "node": "26.0.0"
+          "node": "22.0.0"
+        },
+        {
+          "node": "24"
         },
         {
           "node": "26"
