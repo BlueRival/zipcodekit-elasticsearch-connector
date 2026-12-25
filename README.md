@@ -28,7 +28,7 @@ longitude and latitude, you can find the ZIP codes nearby, nearest first.
 npm install zipcodekit @zipcodekit/elasticsearch
 ```
 
-You need Node.js 26 or newer and Elasticsearch 9. OpenSearch doesn't work with Zipcode Kit.
+You need Node.js 22 or newer and Elasticsearch 9. OpenSearch doesn't work with Zipcode Kit.
 
 [Zipcode Kit](https://github.com/BlueRival/zipcodekit) loads the connector when you use `--to elasticsearch`.
 The connector comes with its own driver, `@elastic/elasticsearch`. It has no command of its own.

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.4 - 2026-12-25
+
+- Fixed: the package installs and runs on Node.js 22 and 24, not only on 26.
+
 ## 0.1.3 - 2026-12-24
 
 - Internal: the documents say who may approve a pull request, and that nobody bypasses a test.
