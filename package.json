@@ -2,7 +2,7 @@
   "name": "@zipcodekit/elasticsearch",
   "description": "Loads US ZIP codes with their points, states, counties and boundaries into Elasticsearch. A connector for zipcodekit.",
   "author": "Anthony Hildoer <anthony@bluerival.com>",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueRival/zipcodekit-elasticsearch-connector.git"
