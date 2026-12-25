@@ -4,12 +4,10 @@
 
 import type { Batch, Part } from 'zipcodekit';
 import type { Entry } from './database.ts';
+import { type Names, usual } from './names.ts';
 
 /** The version of what is described here. */
 export const LAYOUT = 1;
-
-/** The name that people search: an alias of the index with the live data. */
-export const live = (part: Part): string => `zipcodekit-${part}`;
 
 /** The index in which a load notes that it is running. */
 export const LOCK = 'zipcodekit-lock';
@@ -49,11 +47,24 @@ export interface Memory {
   readonly layout: number;
   /** The year of the data, or null for an index that no load has filled. */
   readonly year: number | null;
+  /** The alias that the index was made for, when the person chose it. */
+  readonly alias?: string;
 }
 
 /** The mappings of an index of a part, with what the connector remembers of it. */
-export const mappingsOf = (part: Part, year: number | null) => {
-  const memory: Memory = { madeBy: 'zipcodekit', part, layout: LAYOUT, year };
+export const mappingsOf = (
+  { tables }: Names,
+  part: Part,
+  year: number | null,
+) => {
+  const alias = tables[part];
+  const memory: Memory = {
+    madeBy: 'zipcodekit',
+    part,
+    layout: LAYOUT,
+    year,
+    ...(alias === usual(part) ? {} : { alias }),
+  };
   return {
     _meta: { ...memory },
     dynamic: 'strict',

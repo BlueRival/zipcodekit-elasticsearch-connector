@@ -1,16 +1,17 @@
 // The connector of zipcodekit for Elasticsearch.
 
 import { type Connect, ConnectorError, type Part, PARTS } from 'zipcodekit';
-import { openServer, type Server } from './database.ts';
+import { openServer } from './database.ts';
 import { startLoad } from './load.ts';
 import { type Lock, takeLock } from './lock.ts';
-import { inConsole, liveYears, missingSteps } from './structure.ts';
+import { namesOf } from './names.ts';
+import { inConsole, liveYears, missingSteps, type Place } from './structure.ts';
 
 async function refuseUnprepared(
-  server: Server,
+  place: Place,
   parts: readonly Part[],
 ): Promise<void> {
-  if ((await missingSteps(server, parts)).length > 0) {
+  if ((await missingSteps(place, parts)).length > 0) {
     throw new ConnectorError(
       'not_prepared',
       'The indexes are missing. Load without --data-only to make them.',
@@ -18,24 +19,27 @@ async function refuseUnprepared(
   }
 }
 
-export const connect: Connect = async url => {
+export const connect: Connect = async (url, destination = {}) => {
+  const names = namesOf(destination);
   const server = await openServer(url);
+  const place: Place = { server, names };
   const locks: Lock[] = [];
   return {
     parts: PARTS,
+    tables: names.tables,
     plan: async parts =>
-      (await missingSteps(server, parts)).map(step => inConsole(step)),
+      (await missingSteps(place, parts)).map(step => inConsole(step)),
     prepare: async parts => {
-      for (const step of await missingSteps(server, parts)) {
+      for (const step of await missingSteps(place, parts)) {
         await server.create(step);
       }
     },
-    live: async () => await liveYears(server),
+    live: async () => await liveYears(place),
     begin: async dataset => {
-      await refuseUnprepared(server, dataset.parts);
+      await refuseUnprepared(place, dataset.parts);
       const lock = await takeLock(server);
       locks.push(lock);
-      return await startLoad(server, dataset, lock);
+      return await startLoad(place, dataset, lock);
     },
     close: async () => {
       // A load that was not ended does not block the next one.
