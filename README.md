@@ -33,8 +33,8 @@ You need Node.js 22 or newer and Elasticsearch 9. OpenSearch doesn't work with Z
 [Zipcode Kit](https://github.com/BlueRival/zipcodekit) loads the connector when you use `--to elasticsearch`.
 The connector comes with its own driver, `@elastic/elasticsearch`. It has no command of its own.
 
-The first two numbers of the connector's version must match those of `zipcodekit`. For example, use a `0.1.x`
-connector with `zipcodekit` `0.1.x`.
+The first two numbers of the connector's version must match those of `zipcodekit`. For example, use a `0.2.x`
+connector with `zipcodekit` `0.2.x`.
 
 ## Quick start
 
@@ -51,11 +51,11 @@ To see what Zipcode Kit would run to make or update the indexes, set `ZIPCODEKIT
 
 ## Indexes
 
-Your app searches the aliases in the table below. Their names all start with `zipcodekit-`.
+Your app searches each index by its alias. The table below shows the default aliases.
 
-Each time you load the data, Zipcode Kit writes new indexes. Your app keeps reading the old ones until the new
-ones are complete. Then Zipcode Kit points all the aliases at the new indexes in one step and removes the old
-indexes.
+Each time you update the data, Zipcode Kit writes new indexes. Your app keeps reading the old ones until the
+new ones are complete. Then Zipcode Kit switches the aliases for the parts you loaded in one step.
+It removes the indexes those aliases used to point to.
 
 The `landM2` and `waterM2` fields give the land and water areas in square meters.
 
@@ -68,7 +68,36 @@ The `landM2` and `waterM2` fields give the land and water areas in square meters
 
 Zipcode Kit uses the `zipcodekit-lock` index to refuse a second load while one is running.
 
+## Choose where the data goes
+
+Use `--tables` with `load` or `plan` to choose the index aliases your app searches. For example,
+you can use `zip-points` for coordinates and `zip-states` for states.
+
+```sh
+export ZIPCODEKIT_URL='https://user:password@localhost:9200'
+npx zipcodekit load --to elasticsearch \
+  --tables points=zip-points,states=zip-states
+```
+
+Each part you leave out of `--tables` keeps its default alias. In this example, your app can still
+search for counties using `zipcodekit-counties`.
+
+Separate the `part=name` pairs with commas. If you use `--include`, every part you name in `--tables`
+must also appear in `--include`.
+
+Start each alias with a lowercase letter. You can use lowercase letters, digits, underscores and hyphens.
+An alias you choose can have up to 48 characters and can't start with `zipcodekit`.
+
+If an alias already exists and Zipcode Kit didn't create it for that part, the command stops and leaves
+the alias alone.
+
+Use the same aliases for each update. If you choose new aliases, Zipcode Kit leaves the old aliases
+pointing to the old data.
+
 ## Queries
+
+The queries below use the default aliases. If you chose `zip-points` for the coordinates, use
+`GET zip-points/_search` in place of `GET zipcodekit-points/_search`.
 
 We run all four queries against a real Elasticsearch server in the connector's tests.
 

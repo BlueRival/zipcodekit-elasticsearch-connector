@@ -4,7 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { Client } from '@elastic/elasticsearch';
 import { z } from 'zod';
-import type { TestTarget } from 'zipcodekit/test-kit';
+import { PARTS, type Tables } from 'zipcodekit';
+import type { Queries, TestTarget } from 'zipcodekit/test-kit';
 import { connect } from '../../src/index.ts';
 
 const METERS = 1000;
@@ -95,11 +96,47 @@ const place = (lon: number, lat: number): Readonly<Record<string, string>> => ({
   '39.74': String(lat),
 });
 
+// The query of the README, asked of aliases with other names.
+const withTables = (
+  { path, body }: Readonly<z.output<typeof blockSchema>>,
+  tables: Tables,
+): z.output<typeof blockSchema> => ({
+  path: PARTS.reduce(
+    (text, part) =>
+      text.replaceAll(
+        `zipcodekit-${part}`,
+        tables[part] ?? `zipcodekit-${part}`,
+      ),
+    path,
+  ),
+  body,
+});
+
+const queriesOf = (tables: Tables): Queries => ({
+  async zip(zip) {
+    const [found] = await search(withTables(zipQuery, tables), { 80_203: zip });
+    return found === undefined ? undefined : { lon: found.lon, lat: found.lat };
+  },
+  inState: async state =>
+    zipsOf(await search(withTables(stateQuery, tables), { CO: state })),
+  near: async ({ lon, lat }, kilometers) =>
+    zipsOf(
+      await search(withTables(nearQuery, tables), {
+        ...place(lon, lat),
+        '5000m': `${String(kilometers * METERS)}m`,
+      }),
+    ),
+  at: async ({ lon, lat }) =>
+    zipsOf(await search(withTables(atQuery, tables), place(lon, lat))),
+});
+
 export const target: TestTarget = {
-  connect: async () => await connect(url()),
+  connect: async destination => await connect(url(), destination),
   async reset() {
-    for (const name of await indexes('zipcodekit-')) {
-      await send('DELETE', name);
+    for (const start of ['zipcodekit-', 'other', 'my-']) {
+      for (const name of await indexes(start)) {
+        await send('DELETE', name);
+      }
     }
   },
   async markNewer() {
@@ -112,21 +149,6 @@ export const target: TestTarget = {
     };
     await send('PUT', `${name}/_mapping`, JSON.stringify({ _meta: memory }));
   },
-  queries: {
-    async zip(zip) {
-      const [found] = await search(zipQuery, { 80_203: zip });
-      return found === undefined
-        ? undefined
-        : { lon: found.lon, lat: found.lat };
-    },
-    inState: async state => zipsOf(await search(stateQuery, { CO: state })),
-    near: async ({ lon, lat }, kilometers) =>
-      zipsOf(
-        await search(nearQuery, {
-          ...place(lon, lat),
-          '5000m': `${String(kilometers * METERS)}m`,
-        }),
-      ),
-    at: async ({ lon, lat }) => zipsOf(await search(atQuery, place(lon, lat))),
-  },
+  queries: queriesOf({}),
+  queriesOf,
 };

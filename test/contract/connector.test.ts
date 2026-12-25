@@ -83,6 +83,37 @@ describe('the indexes of the person', () => {
   });
 });
 
+describe('the destination', () => {
+  it.each([
+    { database: 'geo' },
+    { schema: 'geo' },
+    { tables: { points: 'Zips' } },
+    { tables: { points: '_zips' } },
+  ])('is refused when Elasticsearch has no such thing: %j', async place => {
+    await assert.rejects(target.connect(place), hasCode('not_supported'));
+  });
+
+  it('leaves an index alone whose name only starts like the chosen one', async () => {
+    await send('PUT', 'my-zips-of-old');
+    const connector = await target.connect({ tables: { points: 'my-zips' } });
+    try {
+      for (const zip of ['00001', '00002']) {
+        await connector.prepare(['points']);
+        const started = await connector.begin({
+          year: YEAR,
+          parts: ['points'],
+        });
+        await started.write(points(zip));
+        await started.commit();
+      }
+    } finally {
+      await connector.close();
+    }
+    assert.deepEqual(await zipsIn('my-zips'), ['00002']);
+    assert.equal((await indexes('my-zips')).length, 2);
+  });
+});
+
 describe('the plan', () => {
   it('does what prepare does, when a person runs it', async () => {
     await using(async connector => {

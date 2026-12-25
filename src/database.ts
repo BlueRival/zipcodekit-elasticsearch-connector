@@ -69,8 +69,11 @@ export interface Change {
 
 /** What the connector asks of the server. */
 export interface Server {
-  /** The indexes whose name starts with zipcodekit-, as the server describes them. */
-  indexes(): Promise<object>;
+  /**
+   * The indexes whose name or alias starts with one of these, and those of the tool itself, as
+   * the server describes them.
+   */
+  indexes(names: readonly string[]): Promise<object>;
   create(index: NewIndex): Promise<void>;
   remove(index: string): Promise<void>;
   /** Writes the documents. Fails when the server refuses one of them. */
@@ -151,12 +154,16 @@ async function connectTo(url: string): Promise<Client> {
   return client;
 }
 
+const patternsOf = (names: readonly string[]): string[] =>
+  ['zipcodekit-', ...names].map(name => `${name}*`);
+
 /** Connects to the server at the address. */
 export async function openServer(url: string): Promise<Server> {
   const client = await connectTo(url);
   const { indices } = client;
   return {
-    indexes: async () => await request(indices.get({ index: 'zipcodekit-*' })),
+    indexes: async names =>
+      await request(indices.get({ index: patternsOf(names) })),
     create: async index => {
       await done(indices.create(index));
     },
