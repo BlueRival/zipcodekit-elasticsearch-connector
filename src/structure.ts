@@ -1,20 +1,11 @@
 // What is in the database, and what is missing there.
 
 import { z } from 'zod';
-import { ConnectorError, type Part, PARTS } from 'zipcodekit';
+import { ConnectorError, type Part } from 'zipcodekit';
 import type { NewIndex, Server } from './database.ts';
 import { LAYOUT, LOCK, mappingsOf } from './layout.ts';
+import { memorySchema } from './memory.ts';
 import { type Names, usual } from './names.ts';
-
-const memorySchema = z
-  .object({
-    madeBy: z.literal('zipcodekit'),
-    part: z.enum(PARTS),
-    layout: z.int().min(1),
-    year: z.int().nullable(),
-    alias: z.string().optional(),
-  })
-  .readonly();
 
 /** An index of the tool: what it remembers, and whether the alias points at it. */
 export interface Found extends Readonly<z.output<typeof memorySchema>> {

@@ -47,3 +47,7 @@ coverage
 # The packed package, installed for the real runs
 .real
 *.tgz
+
+# The shared client: bin/copy-shared.mts puts it there
+src/shared
+test/shared

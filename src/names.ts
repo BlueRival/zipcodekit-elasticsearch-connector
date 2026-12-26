@@ -1,6 +1,7 @@
 // The names that people search, from what the person chose.
 
-import { ConnectorError, type Destination, type Part } from 'zipcodekit';
+import type { Destination } from 'zipcodekit';
+import { ClientError, type Part } from './shared/index.ts';
 
 export interface Names {
   /** The alias of each part. The index behind it has the alias at the start of its name. */
@@ -8,7 +9,7 @@ export interface Names {
 }
 
 const refuse = (message: string): never => {
-  throw new ConnectorError('not_supported', message);
+  throw new ClientError('not_supported', message);
 };
 
 /** The alias of a part when the person chose none. */
@@ -21,7 +22,7 @@ export function namesOf({
 }: Destination): Names {
   if (database !== undefined || schema !== undefined) {
     refuse(
-      'Elasticsearch has no databases and no schemas. Leave --database and --schema out, and name the indexes with --tables.',
+      'Elasticsearch has no databases and no schemas. Leave both out, and name the indexes instead.',
     );
   }
   const bad = Object.values(chosen).filter(

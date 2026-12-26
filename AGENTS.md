@@ -5,22 +5,29 @@ https://github.com/BlueRival/zipcodekit, and its rules for pull requests hold he
 
 ## What is where
 
-| Path               | What it holds                                                                   |
-| ------------------ | ------------------------------------------------------------------------------- |
-| `src/index.ts`     | `connect`, the one export: the `Connector` interface of the core                |
-| `src/layout.ts`    | The indexes, their mappings, and how a record becomes a document                |
-| `src/structure.ts` | What is in the database, and what is missing                                    |
-| `src/load.ts`      | One load: new indexes first, then all aliases move to them in one step          |
-| `src/lock.ts`      | One load at a time: a lock that runs out when the load that holds it was killed |
-| `src/database.ts`  | The requests to the server, and what the errors of Elasticsearch mean           |
-| `test/contract`    | The test kit of the core and more tests, on a real Elasticsearch in a container |
-| `test/real`        | A run of the packed package                                                     |
+| Path                        | What it holds                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `src/index.ts`              | `openClient`, for apps. It imports nothing of zipcodekit                        |
+| `src/connector.ts`          | `connect`, for the command of zipcodekit: the `Connector` interface of the core |
+| `src/source.ts`             | What the shared client asks of the database                                     |
+| `src/shared`, `test/shared` | The client and its tests, the same for every database: a copy, not committed    |
+| `src/layout.ts`             | The indexes, their mappings, and how a record becomes a document                |
+| `src/structure.ts`          | What is in the database, and what is missing                                    |
+| `src/load.ts`               | One load: new indexes first, then all aliases move to them in one step          |
+| `src/lock.ts`               | One load at a time: a lock that runs out when the load that holds it was killed |
+| `src/database.ts`           | The requests to the server, and what the errors of Elasticsearch mean           |
+| `test/contract`             | The test kit of the core and more tests, on a real Elasticsearch in a container |
+| `test/real`                 | A run of the packed package                                                     |
 
 ## Rules
 
 - A change of the documents or the mappings raises `LAYOUT` in `src/layout.ts`.
 - The queries in `README.md` are run by the tests. Keep the four in their order.
-- The major and minor version are those of the core that the connector works with.
+- The major and minor version are those of the core and of the shared client: `test/release/versions.test.mts`.
+- The shared client is https://github.com/BlueRival/zipcodekit-client, at the commit that `package.json` names.
+  `npm run shared` copies it here. Never edit the copy: change it there, then name the new commit in every
+  `@zipcodekit/<database>` package.
+- What the client imports never imports `zipcodekit`, except its types. `test/real/run-app.mjs` checks it.
 - Needs Docker for the tests. `ZIPCODEKIT_TEST_URL` names a running server in its place; the tests delete its data.
 
 ## Pull requests
