@@ -110,7 +110,8 @@ describe('the destination', () => {
       await connector.close();
     }
     assert.deepEqual(await zipsIn('my-zips'), ['00002']);
-    assert.equal((await indexes('my-zips')).length, 2);
+    // That one, the live one, and the one before it.
+    assert.equal((await indexes('my-zips')).length, 3);
   });
 });
 
@@ -200,6 +201,23 @@ describe('the lock', () => {
 });
 
 describe('a load', () => {
+  it('leaves the old data to a search that still reads it, until the next load', async () => {
+    await load('00001', '00002');
+    const page = await send(
+      'POST',
+      'zipcodekit-points/_search?scroll=1m',
+      '{ "size": 1, "sort": "zip" }',
+    );
+    await load('00003');
+    const id = z.record(z.string(), z.json()).parse(page)['_scroll_id'];
+    const next = JSON.stringify({ scroll: '1m', ['scroll_id']: id });
+    const found = await send('POST', '_search/scroll', next);
+    assert.match(JSON.stringify(found), /00002/u);
+    await load('00004');
+    await assert.rejects(send('POST', '_search/scroll', next));
+    assert.equal((await indexes('zipcodekit-points')).length, 2);
+  });
+
   it('fails on a boundary that Elasticsearch refuses, and names the ZIP', async () => {
     await using(async connector => {
       await connector.prepare(['boundaries']);

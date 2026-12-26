@@ -65,12 +65,16 @@ The `landM2` and `waterM2` fields give the land and water areas in square meters
 Running the same `load` command again never creates duplicates. Zipcode Kit uses the `zipcodekit-lock`
 index to refuse a second load while one is running.
 
-Zipcode Kit builds new indexes while your app searches the old ones. Once the new indexes are complete,
-Zipcode Kit switches all the aliases for the parts you loaded in one step. Then it removes the old indexes.
+Zipcode Kit builds new indexes while your app searches the old ones. When the new indexes are ready,
+Zipcode Kit switches all the aliases for the parts you loaded in one step. Each search returns either
+the old data or the new data, never a mix.
 
-A query returns either the old data or the new data, never a mix. If a scroll or a point in time is
-still open when the aliases switch, the search ends with an error. Run the search again from the start
-to get the new data.
+Zipcode Kit keeps the old indexes until the next load starts. A scroll or point in time that's open
+when the aliases switch keeps reading the old data. The search ends with an error only if the next
+load starts before the search finishes.
+
+At the start of each load, Zipcode Kit first removes the copy that's no longer live. The server never
+holds more than two copies of the data. You need disk space for both.
 
 **The next load removes any fields or indexes you added to the parts you reload.**
 

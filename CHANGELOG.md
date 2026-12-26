@@ -1,5 +1,10 @@
 # Change log
 
+## 0.2.2 - 2026-12-26
+
+- Fixed: A scroll or a point in time that is open when new data goes live finishes on the old data.
+- Changed: The old indexes stay until the next load starts, so the server needs disk space for two copies of the data.
+
 ## 0.2.1 - 2026-12-25
 
 - Internal: Tests prove that a reload makes no duplicates, and that a reader never sees a mix of old and new data.

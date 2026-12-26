@@ -67,6 +67,13 @@ export interface Change {
   readonly orNew?: boolean;
 }
 
+/** An alias, the index it goes to, and the indexes it leaves. */
+export interface Move {
+  readonly alias: string;
+  readonly index: string;
+  readonly old: readonly string[];
+}
+
 /** What the connector asks of the server. */
 export interface Server {
   /**
@@ -78,11 +85,8 @@ export interface Server {
   remove(index: string): Promise<void>;
   /** Writes the documents. Fails when the server refuses one of them. */
   write(index: string, entries: readonly Entry[]): Promise<void>;
-  /** In one step: points each alias at its index, and removes the old indexes. */
-  switchTo(
-    aliases: ReadonlyMap<string, string>,
-    old: readonly string[],
-  ): Promise<void>;
+  /** In one step: points each alias at its index, and at no other. */
+  switchTo(moves: readonly Move[]): Promise<void>;
   /**
    * Runs the script on a document. Gives whether it changed: not when the script says so, and
    * not when there is no such document, unless `orNew` lets the script make it.
@@ -93,8 +97,7 @@ export interface Server {
 
 const NOT_FOUND = 404;
 
-// Names of Elasticsearch, as it spells them.
-const REMOVE_INDEX = 'remove_index';
+// A name of Elasticsearch, as it spells it.
 const SCRIPTED_UPSERT = 'scripted_upsert';
 
 const bulkSchema = z.object({
@@ -125,13 +128,11 @@ function refuseFailed(answer: object): void {
   }
 }
 
-const actionsOf = (
-  aliases: ReadonlyMap<string, string>,
-  old: readonly string[],
-): object[] => [
-  ...Array.from(aliases, ([alias, index]) => ({ add: { index, alias } })),
-  ...old.map(index => ({ [REMOVE_INDEX]: { index } })),
-];
+const actionsOf = (moves: readonly Move[]): object[] =>
+  moves.flatMap(({ alias, index, old }) => [
+    { add: { index, alias } },
+    ...old.map(left => ({ remove: { index: left, alias } })),
+  ]);
 
 const CHANGED = new Set(['created', 'updated', 'deleted']);
 
@@ -174,9 +175,9 @@ export async function openServer(url: string): Promise<Server> {
       const operations = operationsOf(index, entries);
       refuseFailed(await request(client.bulk({ operations })));
     },
-    switchTo: async (aliases, old) => {
-      await done(indices.refresh({ index: [...aliases.values()] }));
-      await done(indices.updateAliases({ actions: actionsOf(aliases, old) }));
+    switchTo: async moves => {
+      await done(indices.refresh({ index: moves.map(({ index }) => index) }));
+      await done(indices.updateAliases({ actions: actionsOf(moves) }));
     },
     change: async change => {
       const work = client.update(updateOf(change), { ignore: [NOT_FOUND] });

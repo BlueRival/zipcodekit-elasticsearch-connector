@@ -1,5 +1,6 @@
 // One load. Records go into new indexes. The commit moves the aliases of all parts to them in
-// one step and removes the old indexes with it: a reader sees the old data or the new data.
+// one step: a reader sees the old data or the new data. The old indexes stay until the next
+// load starts, because Elasticsearch ends a search that still reads an index when it is removed.
 
 import { randomUUID } from 'node:crypto';
 import type { Dataset, Load, Part } from 'zipcodekit';
@@ -7,7 +8,7 @@ import { entriesOf, mappingsOf } from './layout.ts';
 import type { Lock } from './lock.ts';
 import { look, type Place } from './structure.ts';
 
-/** Removes what loads that did not end have left. */
+/** Removes the indexes that no alias points at: the data before the last load, and what loads that did not end have left. */
 export async function clear(place: Place): Promise<void> {
   const { found } = await look(place);
   for (const { index, isLive } of found) {
@@ -24,12 +25,14 @@ async function publish(
 ): Promise<void> {
   const { server, names } = place;
   const { found } = await look(place);
-  const old = found.filter(one => one.isLive && parts.includes(one.part));
   await server.switchTo(
-    new Map(
-      parts.map(part => [names.tables[part], `${names.tables[part]}-${id}`]),
-    ),
-    old.map(({ index }) => index),
+    parts.map(part => ({
+      alias: names.tables[part],
+      index: `${names.tables[part]}-${id}`,
+      old: found
+        .filter(one => one.isLive && one.part === part)
+        .map(({ index }) => index),
+    })),
   );
 }
 
