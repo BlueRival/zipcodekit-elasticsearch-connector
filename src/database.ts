@@ -14,7 +14,7 @@ const UNREACHABLE = [
 ] as const;
 const NOT_SUPPORTED = [
   'not_supported',
-  'The server is not Elasticsearch 9. This connector needs Elasticsearch 9; OpenSearch does not work.',
+  'The server is not Elasticsearch 9. This connector needs Elasticsearch 9; OpenSearch has a connector of its own.',
 ] as const;
 
 // By the name of the error, or by the status of the answer.

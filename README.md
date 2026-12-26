@@ -15,6 +15,8 @@
 If your app has a ZIP code, it can look up the longitude and latitude in Elasticsearch. If you start with a
 longitude and latitude, you can find the ZIP codes nearby, nearest first.
 
+If you're new to ZIP codes, read [how US ZIP codes work](https://bluerival.com/oss/zipcodekit/zip-codes).
+
 - **States.** You can list every ZIP code in a state.
 - **Counties.** You get every county each ZIP code covers.
 - **Boundaries.** You can load the shapes of the ZIP code areas to find which one contains a point.
@@ -28,7 +30,8 @@ longitude and latitude, you can find the ZIP codes nearby, nearest first.
 npm install zipcodekit @zipcodekit/elasticsearch
 ```
 
-You need Node.js 22 or newer and Elasticsearch 9. OpenSearch doesn't work with Zipcode Kit.
+You need Node.js 22 or newer and Elasticsearch 9. For OpenSearch, use
+[@zipcodekit/opensearch](https://github.com/BlueRival/zipcodekit-opensearch-connector).
 
 [Zipcode Kit](https://github.com/BlueRival/zipcodekit) loads the connector when you use `--to elasticsearch`.
 The connector comes with its own driver, `@elastic/elasticsearch`. It has no command of its own.

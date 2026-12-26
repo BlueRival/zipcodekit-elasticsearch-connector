@@ -1,5 +1,10 @@
 # Change log
 
+## 0.2.3 - 2026-12-26
+
+- Changed: The README links an explanation of US ZIP codes.
+- Changed: The README and the message about an unsupported server name the OpenSearch connector.
+
 ## 0.2.2 - 2026-12-26
 
 - Fixed: A scroll or a point in time that is open when new data goes live finishes on the old data.
