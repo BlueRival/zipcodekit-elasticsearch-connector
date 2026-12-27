@@ -73,7 +73,7 @@
   "devDependencies": {
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
-    "@zipcodekit/client": "github:BlueRival/zipcodekit-client#cd58fa1181e3b262d08ce79ada1b669fd2018933",
+    "@zipcodekit/client": "github:BlueRival/zipcodekit-client#360d424ec0ae851a65317478a94feb4d9d047636",
     "fast-check": "5.0.1",
     "husky": "9.1.7",
     "oxlint": "1.99.0",
@@ -81,6 +81,6 @@
     "prettier": "3.10.3",
     "typescript": "7.1.2",
     "vitest": "5.1.2",
-    "zipcodekit": "0.2.8"
+    "zipcodekit": "0.3.0"
   }
 }
