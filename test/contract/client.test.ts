@@ -3,8 +3,8 @@
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'vitest';
-import { connect } from '../../src/connector.ts';
-import { openClient } from '../../src/index.ts';
+import { connect as connectLoader } from '../../src/connector.ts';
+import { connect } from '../../src/index.ts';
 import {
   type ClientTarget,
   clientTests,
@@ -14,11 +14,11 @@ import { EVERYTHING } from '../shared/data.ts';
 import { send, target, url } from './target.ts';
 
 const clientTarget: ClientTarget = {
-  open: async location => await openClient({ url: url(), ...location }),
+  open: async location => await connect({ url: url(), ...location }),
   openNowhere: async () =>
-    await openClient({ url: 'http://user:secret@127.0.0.1:1' }),
+    await connect({ url: 'http://user:secret@127.0.0.1:1' }),
   async load(data, location) {
-    await loadWith(await connect(url(), location), data);
+    await loadWith(await connectLoader(url(), location), data);
   },
   reset: async () => {
     await target.reset();
@@ -55,19 +55,19 @@ describe('the client of Elasticsearch', () => {
       '_security/user/reader',
       '{ "password": "reads-only-1", "roles": ["reader"] }',
     );
-    const client = await openClient({ url: as('reader', 'reads-only-1') });
+    const client = await connect({ url: as('reader', 'reads-only-1') });
     assert.deepEqual(await client.inState('WY'), ['82001', '82002']);
     await client.close();
   });
 
   it('says that the server refuses the user', async () => {
-    await assert.rejects(openClient({ url: as('nobody', 'wrong') }), {
+    await assert.rejects(connect({ url: as('nobody', 'wrong') }), {
       code: 'denied',
     });
   });
 
   it('has no databases and no schemas', async () => {
-    await assert.rejects(openClient({ url: url(), database: 'maps' }), {
+    await assert.rejects(connect({ url: url(), database: 'maps' }), {
       code: 'not_supported',
     });
   });
@@ -75,14 +75,14 @@ describe('the client of Elasticsearch', () => {
   it('does not take the index of another program for a loaded part', async () => {
     await target.reset();
     await send('PUT', 'zipcodekit-points', '{}');
-    const client = await openClient({ url: url() });
+    const client = await connect({ url: url() });
     assert.deepEqual(await client.loaded(), {});
     await assert.rejects(client.find('80001'), { code: 'not_loaded' });
     await client.close();
   });
 
   it('says that the server could not answer', async () => {
-    const client = await openClient({ url: url() });
+    const client = await connect({ url: url() });
     await target.reset();
     await assert.rejects(client.find('80001'), { code: 'failed' });
     await client.close();

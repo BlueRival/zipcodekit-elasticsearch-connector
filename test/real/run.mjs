@@ -10,8 +10,8 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { openClient } from '@zipcodekit/elasticsearch';
-import { connect } from '@zipcodekit/elasticsearch/connector';
+import { connect } from '@zipcodekit/elasticsearch';
+import { connect as connectLoader } from '@zipcodekit/elasticsearch/connector';
 
 const here = import.meta.dirname;
 // The zipcodekit that the connector uses.
@@ -66,7 +66,7 @@ try {
   assert.match(planned.out, /^PUT zipcodekit-points-empty$/mu);
   console.log('zipcodekit plan finds the installed connector');
 
-  const connector = await connect(url);
+  const connector = await connectLoader(url);
   await connector.prepare(['points']);
   const load = await connector.begin({ year: 2026, parts: ['points'] });
   const record = {
@@ -83,7 +83,7 @@ try {
   assert.doesNotMatch(plan(url).out, /PUT/u);
   console.log('the installed connector loads a record');
 
-  const client = await openClient({ url });
+  const client = await connect({ url });
   assert.deepEqual(await client.find('80203'), record);
   await assert.rejects(client.states('80203'), {
     code: 'not_loaded',
