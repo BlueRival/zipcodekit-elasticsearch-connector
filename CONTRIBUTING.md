@@ -20,8 +20,8 @@ running, set `ZIPCODEKIT_TEST_URL` to its address. The tests delete its data.
 | `npm run lint`              | Builds the package, then runs oxlint and refuses comments that switch a check off.          |
 | `npm run typecheck`         | Checks the types of the code and its tests.                                                 |
 | `npm run typecheck:package` | Checks the built package as a user of it sees it, and that wrong uses of it do not compile. |
-| `npm test`                  | Runs the tests. Fails when coverage drops below `.github/metrics.json`.                     |
-| `npm run metrics`           | Runs the tests and records coverage, tests and package size in `.github/metrics.json`.      |
+| `npm test`                  | Runs the tests. Fails when any kind of coverage is below 90 percent.                        |
+| `npm run metrics`           | Runs the tests and records coverage, test time and package size in `.github/metrics.json`.  |
 | `npm run test:real`         | Packs the package as it is published, installs it, and runs the command.                    |
 
 - Write the test first and see it fail.
