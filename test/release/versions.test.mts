@@ -25,6 +25,11 @@ const shared = read(
 );
 
 describe('the major and minor version', () => {
+  // The release queue sets the version, then runs this, so a wrong one is never merged.
+  it('stays at version 0 until the owner of Zipcode Kit says otherwise', () => {
+    expect(own.version).toMatch(/^0\./u);
+  });
+
   it('is the same for the shared client and zipcodekit', () => {
     expect(own.peerDependencies.zipcodekit).toBe(`${lineOf(shared.version)}.x`);
   });

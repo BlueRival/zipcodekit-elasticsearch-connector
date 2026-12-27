@@ -1,34 +1,13 @@
-// The client: what an app imports. It needs nothing of zipcodekit, which only loads data; what
-// zipcodekit uses is in connector.ts.
+// What an app imports. It needs nothing of zipcodekit, which only loads data; what zipcodekit uses
+// is in connector.ts. The interface, and what is the same for every database, is in shared.
 
-import { checkOptions, createClient, type OpenClient } from './shared/index.ts';
+import { type Connect, connectTo } from './shared/index.ts';
 import { openSource } from './source.ts';
 
-/** Connects to the ZIP codes in a Elasticsearch database. */
-export const openClient: OpenClient = async options => {
-  const checked = checkOptions(options);
-  return await createClient({
-    connector: 'elasticsearch',
-    options: checked,
-    source: openSource(checked),
-  });
-};
+/** Connects to the ZIP codes in an Elasticsearch database. */
+export const connect: Connect = connectTo({
+  name: 'elasticsearch',
+  openSource,
+});
 
-export {
-  type Areas,
-  type Client,
-  ClientError,
-  type ClientErrorCode,
-  type ClientOptions,
-  type Loaded,
-  type MultiPolygon,
-  type NearbyZip,
-  type OpenClient,
-  type Part,
-  type Place,
-  type Position,
-  type Ring,
-  type ZipCounty,
-  type ZipPoint,
-  type ZipState,
-} from './shared/index.ts';
+export * from './shared/public.ts';

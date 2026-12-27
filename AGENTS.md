@@ -7,7 +7,7 @@ https://github.com/BlueRival/zipcodekit, and its rules for pull requests hold he
 
 | Path                        | What it holds                                                                   |
 | --------------------------- | ------------------------------------------------------------------------------- |
-| `src/index.ts`              | `openClient`, for apps. It imports nothing of zipcodekit                        |
+| `src/index.ts`              | `connect`, for apps. It imports nothing of zipcodekit                           |
 | `src/connector.ts`          | `connect`, for the command of zipcodekit: the `Connector` interface of the core |
 | `src/source.ts`             | What the shared client asks of the database                                     |
 | `src/shared`, `test/shared` | The client and its tests, the same for every database: a copy, not committed    |

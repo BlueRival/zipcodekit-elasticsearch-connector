@@ -38,7 +38,7 @@ Install both `zipcodekit` and `@zipcodekit/elasticsearch` on the machine that lo
 only runs your app needs `@zipcodekit/elasticsearch`. The package comes with the Elasticsearch driver, the
 library it uses to talk to the database.
 
-All Zipcode Kit packages in a release share the first two version numbers, such as `0.3`. Use packages
+All Zipcode Kit packages in a release share the first two version numbers, such as `0.4`. Use packages
 with matching first two numbers on the machine that loads the data. Your app can use an older database
 package if its first version number matches the package that loaded the data.
 
@@ -60,14 +60,14 @@ To see what Zipcode Kit would run to make or update the indexes, set `ZIPCODEKIT
 
 ## Look up ZIP codes in your app
 
-Starting in version 0.3, `openClient()` gives your Node.js app a client that looks up ZIP codes for you.
+Starting in version 0.4, `connect()` gives your Node.js app a client that looks up ZIP codes for you.
 The database user your app connects as only needs permission to read the ZIP code data.
 
 ```ts
-import { openClient } from '@zipcodekit/elasticsearch';
+import { connect } from '@zipcodekit/elasticsearch';
 
 const url = 'https://user:password@localhost:9200';
-const zips = await openClient({ url });
+const zips = await connect({ url });
 
 try {
   console.log(await zips.find('80203'));
@@ -107,11 +107,11 @@ The default load includes `points`, `states` and `counties`. Load `boundaries` t
 call the method again on the same client. Your app can keep running.
 
 Pass the names from
-`--tables` to `openClient()` in a `tables` object, such as `tables: { points: 'zip-points' }`.
+`--tables` to `connect()` in a `tables` object, such as `tables: { points: 'zip-points' }`.
 
 The `postgres`, `mysql`, `mariadb`, `mongodb`, `elasticsearch` and `opensearch` packages have the same
 client and give the same answers. To change databases, change the package name in your import and
-the address you pass to `openClient()`. For a place very close to a boundary, `containing()` can
+the address you pass to `connect()`. For a place very close to a boundary, `containing()` can
 give a different answer because databases draw the line between two corners differently.
 
 ## Indexes
@@ -171,7 +171,7 @@ pointing to the old data.
 
 ## Queries
 
-For ZIP code lookups in a Node.js app, use `openClient()`. Use queries to combine ZIP code data with
+For ZIP code lookups in a Node.js app, use `connect()`. Use queries to combine ZIP code data with
 your own tables or to use it in an app written in a language other than JavaScript or TypeScript.
 
 The queries below use the default aliases. If you chose `zip-points` for the coordinates, use
