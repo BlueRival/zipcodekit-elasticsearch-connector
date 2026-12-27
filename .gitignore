@@ -48,6 +48,6 @@ coverage
 .real
 *.tgz
 
-# The shared client: bin/copy-shared.mts puts it there
+# The shared client: bin/copy-shared.mjs puts it there
 src/shared
 test/shared

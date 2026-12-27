@@ -12,7 +12,7 @@
     "url": "https://github.com/BlueRival/zipcodekit-elasticsearch-connector/issues"
   },
   "scripts": {
-    "shared": "node bin/copy-shared.mts",
+    "shared": "node bin/copy-shared.mjs",
     "build": "node bin/build.mts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
