@@ -1,5 +1,10 @@
 # Change log
 
+## 0.4.0 - 2026-12-27
+
+- Changed: `openClient()` is now `connect()`. Change the name in your import and your call; everything else stays the same. This breaks code that calls `openClient()`, so every Zipcode Kit package moves to 0.4 together.
+- Changed: Loading data needs version 0.4 of `zipcodekit`.
+
 ## 0.3.0 - 2026-12-27
 
 - Added: `openClient` looks up ZIP codes in Elasticsearch without a query.
