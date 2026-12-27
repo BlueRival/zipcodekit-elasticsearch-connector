@@ -1,6 +1,6 @@
 {
   "version": "package.json",
-  "setup": "npm ci --ignore-scripts",
+  "setup": "npm ci --ignore-scripts && npm run shared",
   "check": [
     "npm run format:check",
     "npm run lint",

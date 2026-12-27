@@ -1,13 +1,26 @@
-// The connector as a user of the built package sees it. It is type checked, never run.
+// The package as a user of the built package sees it. It is type checked, never run.
 
 import type { Connect } from 'zipcodekit';
-import { connect } from '@zipcodekit/elasticsearch';
+import {
+  type Client,
+  ClientError,
+  openClient,
+} from '@zipcodekit/elasticsearch';
+import { connect } from '@zipcodekit/elasticsearch/connector';
 
 export const checked: Connect = connect;
 
-export async function years(url: string): Promise<number | undefined> {
-  const connector = await connect(url);
-  const { points } = await connector.live();
-  await connector.close();
-  return points;
+export async function zipsNear(url: string): Promise<readonly string[]> {
+  const client: Client = await openClient({ url });
+  try {
+    const found = await client.near({ lon: -104.98, lat: 39.74 }, 5);
+    return found.map(({ zip }) => zip);
+  } catch (caught) {
+    if (caught instanceof ClientError && caught.code === 'not_loaded') {
+      return [];
+    }
+    throw caught;
+  } finally {
+    await client.close();
+  }
 }

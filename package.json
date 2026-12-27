@@ -1,8 +1,8 @@
 {
   "name": "@zipcodekit/elasticsearch",
-  "description": "Loads US ZIP codes with their points, states, counties and boundaries into Elasticsearch. A connector for Zipcode Kit.",
+  "description": "Looks up US ZIP codes in Elasticsearch, and loads them there. A connector for Zipcode Kit.",
   "author": "Anthony Hildoer <anthony@bluerival.com>",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueRival/zipcodekit-elasticsearch-connector.git"
@@ -12,6 +12,7 @@
     "url": "https://github.com/BlueRival/zipcodekit-elasticsearch-connector/issues"
   },
   "scripts": {
+    "shared": "node bin/copy-shared.mjs",
     "build": "node bin/build.mts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -23,7 +24,7 @@
     "test:real": "rm -rf .real zipcodekit-elasticsearch-*.tgz && npm pack --silent && sh test/real/install-package.sh zipcodekit-elasticsearch-*.tgz && node .real/run.mjs",
     "metrics": "npm test && npm pack --dry-run --json > coverage/pack.json && (oxlint -f json > coverage/lint.json || true) && (npm audit --json > coverage/audit.json || true) && node .github/scripts/metrics.mts write",
     "prepack": "npm run build",
-    "prepare": "husky"
+    "prepare": "husky && npm run shared"
   },
   "keywords": [
     "zipcodekit",
@@ -38,6 +39,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./connector": {
+      "types": "./dist/connector.d.ts",
+      "default": "./dist/connector.js"
     },
     "./package.json": "./package.json"
   },
@@ -58,17 +63,24 @@
     "zod": "4.6.7"
   },
   "peerDependencies": {
-    "zipcodekit": "0.2.x"
+    "zipcodekit": "0.3.x"
+  },
+  "peerDependenciesMeta": {
+    "zipcodekit": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
+    "@zipcodekit/client": "github:BlueRival/zipcodekit-client#360d424ec0ae851a65317478a94feb4d9d047636",
     "fast-check": "5.0.1",
     "husky": "9.1.7",
     "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
     "prettier": "3.10.3",
     "typescript": "7.1.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "zipcodekit": "0.3.0"
   }
 }

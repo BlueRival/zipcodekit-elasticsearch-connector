@@ -20,6 +20,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'lcov', 'json-summary'],
       include: ['src/**'],
+      // The shared client is tested in its own repository, down to every line.
+      exclude: ['src/shared/**'],
       // Coverage never falls: the limits are the coverage recorded in .github/metrics.json,
       // and npm run metrics raises them to what the tests measure.
       thresholds: metrics.coverage,
