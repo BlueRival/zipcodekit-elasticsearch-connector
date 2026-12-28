@@ -1,5 +1,10 @@
 # Change log
 
+## 0.4.3 - 2026-12-28
+
+- Changed: The links to the documentation go to the page about all databases.
+- Internal: The tests that every database shares come from the core.
+
 ## 0.4.2 - 2026-12-27
 
 - Internal: Coverage has a floor of 90 percent, and the number of tests is not recorded.
