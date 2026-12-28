@@ -7,7 +7,7 @@
     "type": "git",
     "url": "git+https://github.com/BlueRival/zipcodekit-elasticsearch-connector.git"
   },
-  "homepage": "https://bluerival.com/oss/zipcodekit/elasticsearch",
+  "homepage": "https://bluerival.com/oss/zipcodekit/databases#elasticsearch",
   "bugs": {
     "url": "https://github.com/BlueRival/zipcodekit-elasticsearch-connector/issues"
   },
@@ -74,13 +74,12 @@
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "@zipcodekit/client": "github:BlueRival/zipcodekit-client#8d26ab04c48bd79d97a502a71cc12d73bdea530a",
-    "fast-check": "5.0.1",
     "husky": "9.1.7",
     "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
     "prettier": "3.10.3",
     "typescript": "7.1.2",
     "vitest": "5.1.2",
-    "zipcodekit": "0.4.0"
+    "zipcodekit": "0.4.3"
   }
 }

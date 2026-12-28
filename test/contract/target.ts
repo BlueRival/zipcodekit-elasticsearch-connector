@@ -3,9 +3,10 @@
 
 import { readFileSync } from 'node:fs';
 import { Client } from '@elastic/elasticsearch';
+import { vi } from 'vitest';
 import { z } from 'zod';
 import { PARTS, type Tables } from 'zipcodekit';
-import type { Queries, TestTarget } from 'zipcodekit/test-kit';
+import type { DatabaseTarget, Queries } from 'zipcodekit/test-kit';
 import { connect } from '../../src/connector.ts';
 
 const METERS = 1000;
@@ -130,7 +131,21 @@ const queriesOf = (tables: Tables): Queries => ({
     zipsOf(await search(withTables(atQuery, tables), place(lon, lat))),
 });
 
-export const target: TestTarget = {
+const withPassword = (password: string): string => {
+  const address = new URL(url());
+  address.password = password;
+  return address.href;
+};
+
+const OTHER = 'my-zips';
+
+const recordsSchema = z.object({
+  hits: z.object({ hits: z.array(z.object({ _source: z.looseObject({}) })) }),
+});
+// The point that the index searches is no value of the record.
+const WITHOUT_POINT = '_source_excludes=point';
+
+export const target: DatabaseTarget = {
   connect: async destination => await connect(url(), destination),
   async reset() {
     for (const start of ['zipcodekit-', 'other', 'my-']) {
@@ -149,6 +164,73 @@ export const target: TestTarget = {
     };
     await send('PUT', `${name}/_mapping`, JSON.stringify({ _meta: memory }));
   },
+  connectTo: async address => await connect(address),
+  nowhere: 'http://user:secret@127.0.0.1:1',
+  wrongPassword: () => withPassword('wrong'),
+  records: async part =>
+    recordsSchema
+      .parse(
+        await send(
+          'GET',
+          `zipcodekit-${part}/_search?size=1000&${WITHOUT_POINT}`,
+        ),
+      )
+      .hits.hits.map(({ _source: found }) => found),
+  async runPlan(steps) {
+    for (const step of steps) {
+      const [request = '', body] = step.split('\n');
+      await send('PUT', request.replace('PUT ', ''), body);
+    }
+  },
+  async addForeignPoints() {
+    await send('PUT', 'zipcodekit-points');
+    return async () => {
+      const found = await indexes('zipcodekit-');
+      return found.length === 1 && found[0] === 'zipcodekit-points';
+    };
+  },
+  elsewhere: {
+    destination: { tables: { points: OTHER } },
+    // There is one database, and an address names none.
+    url: () => undefined,
+    async make() {
+      await target.reset();
+    },
+    async remove() {
+      await target.reset();
+    },
+    zips: async () => await zipsIn(OTHER),
+  },
+  refusedDestinations: [
+    { database: 'geo' },
+    { schema: 'geo' },
+    { tables: { points: 'Zips' } },
+    { tables: { points: '_zips' } },
+  ].map(destination => ({ destination, code: 'not_supported' })),
+  addView: undefined,
+  addReference: undefined,
+  cutLoad: undefined,
+  lock: {
+    renewedEvery: 30_000,
+    async expire() {
+      await send(
+        'POST',
+        'zipcodekit-lock/_update/load?refresh=true',
+        '{ "doc": { "until": 0 } }',
+      );
+    },
+    failNextRenewal() {
+      const request = vi
+        .spyOn(Client.prototype, 'update')
+        .mockRejectedValueOnce(new Error('The connection broke.'));
+      return () => {
+        const wasTried = request.mock.calls.length === 1;
+        request.mockRestore();
+        return wasTried;
+      };
+    },
+  },
+  badBoundary: 'refuses 00001: ',
   queries: queriesOf({}),
   queriesOf,
 };

@@ -10,7 +10,7 @@
 
 **Zipcode Kit loads US ZIP codes into Elasticsearch 9 and keeps the old data live until the new data is ready.**
 
-[Documentation](https://bluerival.com/oss/zipcodekit/elasticsearch) &middot; [Change log](https://github.com/BlueRival/zipcodekit-elasticsearch-connector/blob/main/CHANGELOG.md)
+[Documentation](https://bluerival.com/oss/zipcodekit/databases#elasticsearch) &middot; [Change log](https://github.com/BlueRival/zipcodekit-elasticsearch-connector/blob/main/CHANGELOG.md)
 
 If your app has a ZIP code, it can look up the longitude and latitude in Elasticsearch. If you start with a
 longitude and latitude, you can find the ZIP codes nearby, nearest first.
