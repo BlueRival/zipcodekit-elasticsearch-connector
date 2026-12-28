@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
 import {
   measuredMetrics,
+  ownSize,
   packageSize,
   sizeCeiling,
   testReport,
@@ -16,6 +17,19 @@ const RECORDED: Metrics = {
 const RUN = 'Run npm run metrics and commit .github/metrics.json.';
 
 const pct = (value: number): { readonly pct: number } => ({ pct: value });
+
+describe('ownSize', () => {
+  it('leaves out LICENSE and NOTICE of the package, and nothing else', () => {
+    const files = [
+      { path: 'LICENSE', size: 11_358 },
+      { path: 'NOTICE', size: 45 },
+      { path: 'dist/LICENSE', size: 7 },
+      { path: 'README.md', size: 100 },
+    ];
+
+    assert.equal(ownSize({ unpackedSize: 11_510, files }), 107);
+  });
+});
 
 describe('measuredMetrics', () => {
   it('takes the total coverage, and the test time added up', () => {

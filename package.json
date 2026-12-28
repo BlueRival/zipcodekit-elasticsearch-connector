@@ -49,6 +49,7 @@
   "files": [
     "dist",
     "LICENSE",
+    "NOTICE",
     "README.md"
   ],
   "publishConfig": {
@@ -57,7 +58,7 @@
   "engines": {
     "node": ">=22"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "dependencies": {
     "@elastic/elasticsearch": "9.6.1",
     "zod": "4.6.7"

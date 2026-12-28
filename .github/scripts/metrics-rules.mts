@@ -161,6 +161,18 @@ export interface PackageSize {
   readonly text: string;
 }
 
+/** What npm pack reports of the package. */
+export interface Pack {
+  readonly unpackedSize: number;
+  readonly files: readonly { readonly path: string; readonly size: number }[];
+}
+
+/** The size without LICENSE and NOTICE, which the license requires and nobody can make smaller. */
+export const ownSize = ({ unpackedSize, files }: Pack): number =>
+  files
+    .filter(({ path }) => path === 'LICENSE' || path === 'NOTICE')
+    .reduce((left, { size }) => left - size, unpackedSize);
+
 /**
  * The unpacked size of the packed package against the ceiling the file records. Growth below
  * the ceiling passes: only a package above it fails, and a ceiling that does not follow from
