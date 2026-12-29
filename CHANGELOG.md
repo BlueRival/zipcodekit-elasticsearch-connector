@@ -1,5 +1,9 @@
 # Change log
 
+## 0.5.2 - 2026-12-29
+
+- The README's client example states its results, and a test checks them. Corrected what the README says about counties, ZIP codes without an area, tags and older data.
+
 ## 0.5.1 - 2026-12-29
 
 - When Node.js doesn't trust the server's certificate, the error says so and names `NODE_EXTRA_CA_CERTS`. It used to say that no server answers.
