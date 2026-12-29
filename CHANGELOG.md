@@ -1,5 +1,9 @@
 # Change log
 
+## 0.5.1 - 2026-12-29
+
+- When Node.js doesn't trust the server's certificate, the error says so and names `NODE_EXTRA_CA_CERTS`. It used to say that no server answers.
+
 ## 0.5.0 - 2026-12-29
 
 - Added: The points store the `tags` of each ZIP code, and `find()` and `near()` return them.
