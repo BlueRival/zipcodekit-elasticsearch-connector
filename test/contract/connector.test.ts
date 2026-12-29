@@ -9,6 +9,7 @@ import { z } from 'zod';
 import type { Batch, Connector } from 'zipcodekit';
 import { databaseTests } from 'zipcodekit/test-kit';
 import { connect } from '../../src/connector.ts';
+import { withUntrustedServer } from './untrusted-server.ts';
 import { indexes, send, target, zipsIn } from './target.ts';
 
 describe('the test kit', () => {
@@ -64,6 +65,15 @@ beforeEach(async () => {
 });
 
 describe('the indexes of the person', () => {
+  it('says that the certificate of the server is not trusted', async () => {
+    await withUntrustedServer(async url => {
+      await assert.rejects(connect(url), {
+        code: 'unreachable',
+        message: /certificate .* NODE_EXTRA_CA_CERTS/u,
+      });
+    });
+  });
+
   it('are not touched when their name only starts like one of the connector', async () => {
     await send('PUT', 'zipcodekit-of-mine');
     await load('00001');

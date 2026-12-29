@@ -3,6 +3,7 @@
 import { Client } from '@elastic/elasticsearch';
 import { z } from 'zod';
 import { ConnectorError, type ConnectorErrorCode } from 'zipcodekit';
+import { nameOf } from './connection-error.ts';
 
 const DENIED = [
   'denied',
@@ -22,6 +23,10 @@ const MEANINGS: Readonly<
   Record<string, readonly [ConnectorErrorCode, string]>
 > = {
   ConnectionError: UNREACHABLE,
+  CertificateError: [
+    'unreachable',
+    'The certificate of the Elasticsearch server is not one that this computer trusts. NODE_EXTRA_CA_CERTS can name the file of its certificate authority.',
+  ],
   NoLivingConnectionsError: UNREACHABLE,
   TimeoutError: UNREACHABLE,
   ProductNotSupportedError: NOT_SUPPORTED,
@@ -38,7 +43,7 @@ const statusOf = (error: Error): number =>
 // Runs a request, and explains its failure in the words of the interface.
 async function request<Result>(work: Promise<Result>): Promise<Result> {
   return await work.catch((error: Error) => {
-    const meaning = MEANINGS[error.name] ?? MEANINGS[statusOf(error)];
+    const meaning = MEANINGS[nameOf(error)] ?? MEANINGS[statusOf(error)];
     throw meaning === undefined ? error : new ConnectorError(...meaning, error);
   });
 }
