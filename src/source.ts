@@ -3,6 +3,7 @@
 
 import { Client } from '@elastic/elasticsearch';
 import { z } from 'zod';
+import { nameOf } from './connection-error.ts';
 import { memorySchema } from './memory.ts';
 import { type Names, namesOf, usual } from './names.ts';
 import {
@@ -30,6 +31,10 @@ const UNREACHABLE = [
 // By the name of the error, or by the status of the answer.
 const MEANINGS: Readonly<Record<string, readonly [ClientErrorCode, string]>> = {
   ConnectionError: UNREACHABLE,
+  CertificateError: [
+    'unreachable',
+    'The certificate of the Elasticsearch server is not one that this computer trusts. NODE_EXTRA_CA_CERTS can name the file of its certificate authority.',
+  ],
   NoLivingConnectionsError: UNREACHABLE,
   TimeoutError: UNREACHABLE,
   ProductNotSupportedError: [
@@ -47,7 +52,7 @@ const statusSchema = z.object({ statusCode: z.number().catch(0) });
 const statusOf = (error: Error): number => statusSchema.parse(error).statusCode;
 
 function explain(error: Error): Error {
-  const meaning = MEANINGS[error.name] ?? MEANINGS[statusOf(error)];
+  const meaning = MEANINGS[nameOf(error)] ?? MEANINGS[statusOf(error)];
   return meaning === undefined ? error : new ClientError(...meaning, error);
 }
 
