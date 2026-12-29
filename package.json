@@ -74,7 +74,7 @@
   "devDependencies": {
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
-    "@zipcodekit/client": "github:BlueRival/zipcodekit-client#77e962a7fc6ff1656f474685425775fbb41511b4",
+    "@zipcodekit/client": "github:BlueRival/zipcodekit-client#10f43035bfdee5a55be0c799d042f03bf40e6d8e",
     "husky": "9.1.7",
     "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
