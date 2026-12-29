@@ -56,6 +56,7 @@ const hitsSchema = z.object({
           zip: z.string(),
           lon: z.number().default(0),
           lat: z.number().default(0),
+          tags: z.array(z.string()).readonly().default([]),
         }),
       }),
     ),
@@ -117,6 +118,10 @@ const queriesOf = (tables: Tables): Queries => ({
   async zip(zip) {
     const [found] = await search(withTables(zipQuery, tables), { 80_203: zip });
     return found === undefined ? undefined : { lon: found.lon, lat: found.lat };
+  },
+  async tags(zip) {
+    const [found] = await search(withTables(zipQuery, tables), { 80_203: zip });
+    return found?.tags;
   },
   inState: async state =>
     zipsOf(await search(withTables(stateQuery, tables), { CO: state })),

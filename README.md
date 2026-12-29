@@ -38,7 +38,7 @@ Install both `zipcodekit` and `@zipcodekit/elasticsearch` on the machine that lo
 only runs your app needs `@zipcodekit/elasticsearch`. The package comes with the Elasticsearch driver, the
 library it uses to talk to the database.
 
-All Zipcode Kit packages in a release share the first two version numbers, such as `0.4`. Use packages
+All Zipcode Kit packages in a release share the first two version numbers, such as `0.5`. Use packages
 with matching first two numbers on the machine that loads the data. Your app can use an older database
 package if its first version number matches the package that loaded the data.
 
@@ -122,12 +122,16 @@ Your app searches each index by its alias. The table below shows the default ali
 
 The `landM2` and `waterM2` fields give the land and water areas in square meters.
 
-| Alias                   | One document for                 | Fields                                                                 |
-| ----------------------- | -------------------------------- | ---------------------------------------------------------------------- |
-| `zipcodekit-points`     | each ZIP                         | `zip`, `lon`, `lat`, `landM2`, `waterM2`, `point` (`geo_point`)        |
-| `zipcodekit-states`     | each ZIP in each of its states   | `zip`, `state` (`CO`), `fips` (`08`), `name`, `landM2`, `waterM2`      |
-| `zipcodekit-counties`   | each ZIP in each of its counties | `zip`, `county` (`08059`), `name`, `state` (`CO`), `landM2`, `waterM2` |
-| `zipcodekit-boundaries` | each ZIP                         | `zip`, `boundary` (`geo_shape`)                                        |
+Each point also has `tags`, a list that says what kind of ZIP code it is: `standard`, `po-box`,
+`single-organization` or `military`. A military ZIP code also has `apo`, `fpo` or `dpo`. The list is empty when the
+kind is not known.
+
+| Alias                   | One document for                 | Fields                                                                  |
+| ----------------------- | -------------------------------- | ----------------------------------------------------------------------- |
+| `zipcodekit-points`     | each ZIP                         | `zip`, `lon`, `lat`, `landM2`, `waterM2`, `tags`, `point` (`geo_point`) |
+| `zipcodekit-states`     | each ZIP in each of its states   | `zip`, `state` (`CO`), `fips` (`08`), `name`, `landM2`, `waterM2`       |
+| `zipcodekit-counties`   | each ZIP in each of its counties | `zip`, `county` (`08059`), `name`, `state` (`CO`), `landM2`, `waterM2`  |
+| `zipcodekit-boundaries` | each ZIP                         | `zip`, `boundary` (`geo_shape`)                                         |
 
 Running the same `load` command again never creates duplicates. Zipcode Kit uses the `zipcodekit-lock`
 index to refuse a second load while one is running.
