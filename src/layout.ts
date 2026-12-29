@@ -7,7 +7,7 @@ import type { Entry } from './database.ts';
 import { type Names, usual } from './names.ts';
 
 /** The version of what is described here. */
-export const LAYOUT = 1;
+export const LAYOUT = 2;
 
 /** The index in which a load notes that it is running. */
 export const LOCK = 'zipcodekit-lock';
@@ -21,6 +21,7 @@ const FIELDS = {
     lon: { type: 'double' },
     lat: { type: 'double' },
     ...AREAS,
+    tags: KEYWORD,
     point: { type: 'geo_point' },
   },
   states: {

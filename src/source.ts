@@ -97,7 +97,7 @@ const serverAt = (url: string): Server => {
 
 // The layouts of the indexes that the questions below read.
 const NEEDS: Readonly<Record<Part, number>> = {
-  points: 1,
+  points: 2,
   states: 1,
   counties: 1,
   boundaries: 1,

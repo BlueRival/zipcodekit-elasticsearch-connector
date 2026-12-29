@@ -75,6 +75,7 @@ try {
     lat: 39.73,
     landM2: 1,
     waterM2: 0,
+    tags: ['standard'],
   };
   await load.write({ part: 'points', records: [record] });
   await load.commit();

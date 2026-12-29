@@ -19,7 +19,14 @@ describe('the test kit', () => {
 
 const points = (...zips: readonly string[]): Batch => ({
   part: 'points',
-  records: zips.map(zip => ({ zip, lon: 0, lat: 0, landM2: 1, waterM2: 0 })),
+  records: zips.map(zip => ({
+    zip,
+    lon: 0,
+    lat: 0,
+    landM2: 1,
+    waterM2: 0,
+    tags: ['standard'],
+  })),
 });
 
 async function using(
@@ -127,6 +134,30 @@ async function answering(
     server.close();
   }
 }
+
+describe('an index of version 0.4', () => {
+  it('is replaced by one with the tags at the next load', async () => {
+    await send(
+      'PUT',
+      'zipcodekit-points-old',
+      JSON.stringify({
+        aliases: { 'zipcodekit-points': {} },
+        mappings: {
+          _meta: {
+            madeBy: 'zipcodekit',
+            part: 'points',
+            layout: 1,
+            year: 2026,
+          },
+          dynamic: 'strict',
+          properties: { zip: { type: 'keyword' } },
+        },
+      }),
+    );
+    await load('00001');
+    assert.deepEqual(await target.queries.tags('00001'), ['standard']);
+  });
+});
 
 describe('connect', () => {
   it('refuses a server that is not Elasticsearch 9', async () => {

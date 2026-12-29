@@ -1,5 +1,10 @@
 # Change log
 
+## 0.5.0 - 2026-12-29
+
+- Added: The points store the `tags` of each ZIP code, and `find()` and `near()` return them.
+- Changed: Version 0.5 in all Zipcode Kit packages, because the points have a new field for the tags. Run `zipcodekit load` once before an app uses version 0.5.
+
 ## 0.4.5 - 2026-12-28
 
 - Changed: the license is now the Apache License 2.0, which includes a patent grant. It was MIT. Versions up to 0.4.4 stay under MIT.
