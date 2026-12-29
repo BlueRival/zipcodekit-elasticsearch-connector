@@ -2,7 +2,7 @@
   "name": "@zipcodekit/elasticsearch",
   "description": "Looks up US ZIP codes in Elasticsearch, and loads them there. A connector for Zipcode Kit.",
   "author": "Anthony Hildoer <anthony@bluerival.com>",
-  "version": "0.4.5",
+  "version": "0.5.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueRival/zipcodekit-elasticsearch-connector.git"
