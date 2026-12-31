@@ -63,8 +63,8 @@ Who may approve a pull request:
   approves, labels or merges it.
 - A pull request from Dependabot is internal work. Whoever approves it first checks that only versions change, and that
   each pinned commit is the one of its release.
-- The release queue checks the role of the account that approved, at that moment. Today it accepts only an account with
-  the admin role: https://github.com/BlueRival/.github-oss/issues/49 adds release managers. The write role is not enough.
+- The release queue checks the role of the account that approved, at that moment. An owner has the
+  admin role, a release manager the maintain role. The write role is not enough.
 - The bot does the merging, through a bypass that works only on pull requests. It never pushes to `main`.
 
 Nobody bypasses a test, in any role:
@@ -87,6 +87,7 @@ commit of the shared workflow that @zipcodekit/elasticsearch uses.
    - `change_scope: revision` for a fix, or a change users do not notice. 2.1.4 becomes 2.1.5.
    - `change_scope: minor` for a new feature that keeps existing code working. 2.1.4 becomes 2.2.0.
    - `change_scope: major` for a change that can break existing code. 2.1.4 becomes 3.0.0.
+   - In version 0, `major` gives the next minor version, so 0.4.5 becomes 0.5.0. `minor` and `revision` give 0.4.6.
 2. The description has a section `## Change log`: a list with one item for each thing a user of @zipcodekit/elasticsearch would
    notice. A change with nothing for users has one item that starts with `Internal:`. A description without the
    section, or with an empty one, fails the check `Description`.
