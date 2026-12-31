@@ -146,7 +146,8 @@ The `landM2` and `waterM2` fields give the land and water areas in square meters
 
 Each point has a `tags` list that says what kind of ZIP code it is. The data uses `standard` and `po-box`.
 No ZIP code in the data has a `single-organization` or `military` tag. A ZIP code with the `military` tag
-also has an `apo`, `fpo` or `dpo` tag. The list is empty when the kind is unknown.
+also has an `apo`, `fpo` or `dpo` tag. A ZIP code whose kind is unknown is `standard` by default. Data that
+`zipcodekit` 0.5.3 or older loaded has an empty list there.
 
 | Alias                   | One document for                              | Fields                                                                  |
 | ----------------------- | --------------------------------------------- | ----------------------------------------------------------------------- |
