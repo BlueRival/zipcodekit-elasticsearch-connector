@@ -1,5 +1,9 @@
 # Change log
 
+## 0.5.4 - 2026-12-31
+
+- Internal: the release workflow is on version 0.0.13 of the shared workflow.
+
 ## 0.5.3 - 2026-12-31
 
 - Documentation: `standard` is also the default tag of a ZIP code whose kind is unknown.
