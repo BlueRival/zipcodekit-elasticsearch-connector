@@ -1,5 +1,9 @@
 # Change log
 
+## 0.5.3 - 2026-12-31
+
+- Documentation: `standard` is also the default tag of a ZIP code whose kind is unknown.
+
 ## 0.5.2 - 2026-12-29
 
 - The README's client example states its results, and a test checks them. Corrected what the README says about counties, ZIP codes without an area, tags and older data.
